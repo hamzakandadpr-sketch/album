@@ -1,0 +1,10 @@
+<video id="v" autoplay playsinline muted width="300"></video>
+<button onclick="go()">start</button>
+<script>
+async function go(){
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    document.getElementById('v').srcObject = s;
+  }catch(e){ alert(e.name + ' ' + e.message); }
+}
+</script>
