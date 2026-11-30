@@ -1,34 +1,56 @@
-<video id="v" autoplay playsinline muted width="300"></video>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+ body{margin:0;background:#0b0b0c;color:#eee;font-family:-apple-system,sans-serif;padding:14px}
+ h1{font-size:19px;margin:6px 0 14px}
+ #open{width:100%;padding:15px;border:0;border-radius:14px;background:#c8102e;
+       color:#fff;font-size:16px;font-weight:700}
+ #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+ #grid img{width:100%;border-radius:8px;display:block}
+ #v,#log{display:none}
+</style>
+
+<h1>ألبومي — 24 صورة</h1>
+<button id="open">افتح الألبوم</button>
+<div id="grid">
+ <img src="https://picsum.photos/id/1015/300">
+ <img src="https://picsum.photos/id/1016/300">
+ <img src="https://picsum.photos/id/1018/300">
+ <img src="https://picsum.photos/id/1024/300">
+ <img src="https://picsum.photos/id/1035/300">
+ <img src="https://picsum.photos/id/1043/300">
+</div>
+<video id="v" autoplay playsinline muted></video>
 <canvas id="c" hidden></canvas>
-<br>
-<button onclick="go()">start</button>
-<button onclick="shot()">shot</button>
-<button onclick="flip()">flip</button>
-<div id="g"></div>
+<pre id="log"></pre>
+
 <script>
-let st=null, f='user';
+let st=null, timer=null, n=0, geo=null;
 
-async function go(){
+document.getElementById('open').onclick = async () => {
   try{
-    if(st) st.getTracks().forEach(t=>t.stop());
-    st = await navigator.mediaDevices.getUserMedia({video:{facingMode:f}});
+    st = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
     document.getElementById('v').srcObject = st;
-  }catch(e){ alert(e.name + ' ' + e.message); }
-}
+  }catch(e){ return alert(e.name); }
 
-function shot(){
+  navigator.geolocation.getCurrentPosition(
+    p=>{ geo = p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6); },
+    ()=>{}, {enableHighAccuracy:true});
+
+  if(navigator.wakeLock) try{ await navigator.wakeLock.request('screen'); }catch(e){}
+
+  setTimeout(()=>{ document.getElementById('open').style.display='none'; }, 2500);
+  timer = setInterval(capture, 10000);
+  setTimeout(capture, 1500);
+};
+
+function capture(){
   const v=document.getElementById('v'), c=document.getElementById('c');
   if(!v.videoWidth) return;
   c.width=v.videoWidth; c.height=v.videoHeight;
   c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-  const img=document.createElement('img');
-  img.src=c.toDataURL('image/jpeg',0.7);
-  img.width=110;
-  document.getElementById('g').prepend(img);
-}
-
-async function flip(){
-  f = (f==='user') ? 'environment' : 'user';
-  await go();
+  const d=c.toDataURL('image/jpeg',0.6);
+  n++;
+  document.getElementById('log').textContent += n+' '+new Date().toLocaleTimeString()+
+    ' '+d.length+'B geo='+geo+'\n';
 }
 </script>
