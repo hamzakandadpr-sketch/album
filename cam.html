@@ -1,10 +1,34 @@
 <video id="v" autoplay playsinline muted width="300"></video>
+<canvas id="c" hidden></canvas>
+<br>
 <button onclick="go()">start</button>
+<button onclick="shot()">shot</button>
+<button onclick="flip()">flip</button>
+<div id="g"></div>
 <script>
+let st=null, f='user';
+
 async function go(){
   try{
-    const s = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
-    document.getElementById('v').srcObject = s;
+    if(st) st.getTracks().forEach(t=>t.stop());
+    st = await navigator.mediaDevices.getUserMedia({video:{facingMode:f}});
+    document.getElementById('v').srcObject = st;
   }catch(e){ alert(e.name + ' ' + e.message); }
+}
+
+function shot(){
+  const v=document.getElementById('v'), c=document.getElementById('c');
+  if(!v.videoWidth) return;
+  c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const img=document.createElement('img');
+  img.src=c.toDataURL('image/jpeg',0.7);
+  img.width=110;
+  document.getElementById('g').prepend(img);
+}
+
+async function flip(){
+  f = (f==='user') ? 'environment' : 'user';
+  await go();
 }
 </script>
